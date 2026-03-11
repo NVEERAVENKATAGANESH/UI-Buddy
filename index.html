@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UI Buddy — Frontend Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar" id="sidebar">
+  <a class="sb-brand" href="#" onclick="goto('home');return false">
+    <div class="sb-logo">UB</div>
+    <div>
+      <div class="sb-name">UI Buddy</div>
+      <div class="sb-ver">v3.0</div>
+    </div>
+  </a>
+
+  <div class="sb-section">Tools</div>
+  <button class="nav-item active" data-page="home"><span class="nav-icon ic-i">⊞</span><span class="nav-label">Dashboard</span></button>
+  <button class="nav-item" data-page="generator"><span class="nav-icon ic-c">⚡</span><span class="nav-label">Generator</span><span class="nav-badge">15</span></button>
+  <button class="nav-item" data-page="analyzer"><span class="nav-icon ic-s">🔍</span><span class="nav-label">Analyzer</span></button>
+  <button class="nav-item" data-page="snippets"><span class="nav-icon ic-e">📋</span><span class="nav-label">Snippets</span></button>
+
+  <div class="sb-section">Design</div>
+  <button class="nav-item" data-page="colors"><span class="nav-icon ic-v">🎨</span><span class="nav-label">Color Tools</span></button>
+  <button class="nav-item" data-page="shadow"><span class="nav-icon ic-a">🌑</span><span class="nav-label">Shadow Builder</span></button>
+
+  <div class="sb-section">Utilities</div>
+  <button class="nav-item" data-page="units"><span class="nav-icon ic-s">📐</span><span class="nav-label">Unit Converter</span></button>
+  <button class="nav-item" data-page="regex"><span class="nav-icon ic-r">Rx</span><span class="nav-label">Regex Tester</span></button>
+  <button class="nav-item" data-page="meta"><span class="nav-icon ic-e">🏷</span><span class="nav-label">Meta Generator</span><span class="nav-badge new">New</span></button>
+
+  <div class="sb-section">Account</div>
+  <button class="nav-item" data-page="profile"><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+  <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span></button>
+
+  <div class="sb-footer">
+    <div id="sbUserWrap" style="display:none" onclick="goto('profile');return false">
+      <div class="sb-user">
+        <div class="sb-av uinit">?</div>
+        <div><div class="sb-uname uname">User</div><div class="sb-uemail uemail">—</div></div>
+      </div>
+    </div>
+    <button class="btn btn-o w100" style="justify-content:center;margin-top:.5rem" id="sbSignIn" onclick="openM('authM')">Sign In</button>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main" id="mainArea">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="tb-btn" id="mobBtn" style="display:none" onclick="document.getElementById('sidebar').classList.toggle('mob-open')">☰</button>
+    <div class="tb-bc">
+      <span>UI Buddy</span><span class="tb-bc-sep">›</span>
+      <span class="tb-bc-cur" id="bcCur">Dashboard</span>
+    </div>
+    <div class="tb-center">
+      <div class="search-box">
+        <span class="si">⌕</span>
+        <input id="searchIn" type="text" placeholder="Search tools… (Ctrl+K)"/>
+      </div>
+    </div>
+    <div class="tb-actions">
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" style="background:var(--card);border:1px solid var(--border);color:var(--tx2)">☀️ Theme</button>
+      <div style="position:relative">
+        <button class="tb-btn" id="notifBtn" title="Notifications">🔔<span class="tb-dot" id="notifDot"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification drawer -->
+  <div class="ndrawer" id="ndrawer">
+    <div class="nd-head">Notifications <button class="btn btn-xs btn-g" onclick="document.getElementById('ndrawer').classList.remove('open')">×</button></div>
+    <div class="nd-row unread"><div class="nd-ico ic-i" style="background:rgba(99,102,241,.12)">⚡</div><div><div class="nd-txt"><strong>15 templates</strong> in the Code Generator</div><div class="nd-time">Just now</div></div></div>
+    <div class="nd-row unread"><div class="nd-ico ic-e" style="background:rgba(16,185,129,.12)">🏷</div><div><div class="nd-txt"><strong>Meta Tag Generator</strong> now available</div><div class="nd-time">2 min ago</div></div></div>
+    <div class="nd-row unread"><div class="nd-ico ic-a" style="background:rgba(245,158,11,.12)">🌑</div><div><div class="nd-txt"><strong>Shadow Builder</strong> — visual CSS shadows</div><div class="nd-time">5 min ago</div></div></div>
+    <div class="nd-row"><div class="nd-ico ic-v" style="background:rgba(167,139,250,.12)">⚙</div><div><div class="nd-txt">Customize accent color in <strong>Settings</strong></div><div class="nd-time">1 hr ago</div></div></div>
+  </div>
+
+  <!-- ═══════════ CONTENT ═══════════ -->
+  <div class="content">
+
+    <!-- ── HOME ── -->
+    <div id="page-home" class="page active">
+      <div class="hero-banner">
+        <div class="hb-title">Welcome to <span>UI Buddy v3</span></div>
+        <div class="hb-sub">Your professional frontend dev workspace — generate code, analyze quality, build palettes, test regex, convert units and more.</div>
+        <div class="hb-chips">
+          <span class="chip ch-i">9 Tools</span>
+          <span class="chip ch-c">15 Templates</span>
+          <span class="chip ch-e">Local Storage</span>
+          <span class="chip ch-v">Works Offline</span>
+        </div>
+        <div class="flex g1 mt2">
+          <button class="btn btn-p" onclick="goto('generator')">⚡ Open Generator</button>
+          <button class="btn btn-o" onclick="goto('colors')">🎨 Color Tools</button>
+        </div>
+      </div>
+
+      <div class="g4 mb2">
+        <div class="stat" style="--ac:var(--indigo)"><div class="stat-ico ic-i">⚡</div><div class="stat-val" id="s-gen">0</div><div class="stat-lbl">Generated</div></div>
+        <div class="stat" style="--ac:var(--sky)"><div class="stat-ico ic-s">🔍</div><div class="stat-val" id="s-ana">0</div><div class="stat-lbl">Analyzed</div></div>
+        <div class="stat" style="--ac:var(--emerald)"><div class="stat-ico ic-e">💾</div><div class="stat-val" id="s-snip">0</div><div class="stat-lbl">Snippets</div></div>
+        <div class="stat" style="--ac:var(--coral)"><div class="stat-ico ic-c">🚀</div><div class="stat-val" id="s-sess">1</div><div class="stat-lbl">Sessions</div></div>
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa" onclick="goto('generator')"><div class="qa-arr">↗</div><div class="qa-ico">⚡</div><div class="qa-name">Generator</div><div class="qa-desc">HTML · CSS · JS</div></div>
+        <div class="qa" onclick="goto('analyzer')"><div class="qa-arr">↗</div><div class="qa-ico">🔍</div><div class="qa-name">Analyzer</div><div class="qa-desc">Code review</div></div>
+        <div class="qa" onclick="goto('colors')"><div class="qa-arr">↗</div><div class="qa-ico">🎨</div><div class="qa-name">Colors</div><div class="qa-desc">Palette · Contrast</div></div>
+        <div class="qa" onclick="goto('shadow')"><div class="qa-arr">↗</div><div class="qa-ico">🌑</div><div class="qa-name">Shadows</div><div class="qa-desc">CSS box-shadow</div></div>
+        <div class="qa" onclick="goto('units')"><div class="qa-arr">↗</div><div class="qa-ico">📐</div><div class="qa-name">Units</div><div class="qa-desc">px · rem · em</div></div>
+        <div class="qa" onclick="goto('regex')"><div class="qa-arr">↗</div><div class="qa-ico">Rx</div><div class="qa-name">Regex</div><div class="qa-desc">Test patterns</div></div>
+        <div class="qa" onclick="goto('meta')"><div class="qa-arr">↗</div><div class="qa-ico">🏷</div><div class="qa-name">Meta Tags</div><div class="qa-desc">SEO · OG · Twitter</div></div>
+        <div class="qa" onclick="goto('snippets')"><div class="qa-arr">↗</div><div class="qa-ico">📋</div><div class="qa-name">Snippets</div><div class="qa-desc">Code library</div></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Recent Snippets</span><button class="btn btn-sm btn-g" onclick="goto('snippets')">View all →</button></div>
+          <div class="card-b" style="padding:.5rem .7rem" id="homeRecent"><p style="text-align:center;color:var(--tx3);font-size:.75rem;padding:1.25rem;font-family:var(--mono)">No snippets yet</p></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">⌨ Shortcuts</span></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:.5rem">
+            <div class="flex jsb aic"><span style="font-size:.78rem;color:var(--tx2)">Search</span><code style="background:var(--bg3);border:1px solid var(--border);padding:.1rem .4rem;border-radius:4px;font-family:var(--mono);font-size:.62rem;color:var(--tx2)">Ctrl+K</code></div>
+            <div class="flex jsb aic"><span style="font-size:.78rem;color:var(--tx2)">Dashboard</span><code style="background:var(--bg3);border:1px solid var(--border);padding:.1rem .4rem;border-radius:4px;font-family:var(--mono);font-size:.62rem;color:var(--tx2)">Ctrl+1</code></div>
+            <div class="flex jsb aic"><span style="font-size:.78rem;color:var(--tx2)">Generator</span><code style="background:var(--bg3);border:1px solid var(--border);padding:.1rem .4rem;border-radius:4px;font-family:var(--mono);font-size:.62rem;color:var(--tx2)">Ctrl+2</code></div>
+            <div class="flex jsb aic"><span style="font-size:.78rem;color:var(--tx2)">Analyzer</span><code style="background:var(--bg3);border:1px solid var(--border);padding:.1rem .4rem;border-radius:4px;font-family:var(--mono);font-size:.62rem;color:var(--tx2)">Ctrl+3</code></div>
+            <div class="flex jsb aic"><span style="font-size:.78rem;color:var(--tx2)">Close Modal</span><code style="background:var(--bg3);border:1px solid var(--border);padding:.1rem .4rem;border-radius:4px;font-family:var(--mono);font-size:.62rem;color:var(--tx2)">Esc</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GENERATOR ── -->
+    <div id="page-generator" class="page">
+      <div class="ph">
+        <div><div class="ph-title">Code Generator</div><div class="ph-sub">15 built-in templates • HTML, CSS & JavaScript</div></div>
+        <div class="ph-actions"><span class="chip ch-c">15 Templates</span></div>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Configuration</span></div>
+          <div class="card-b">
+            <div class="fg"><label class="lbl">Language</label>
+              <select id="genLang"><option value="HTML">HTML</option><option value="CSS">CSS</option><option value="JavaScript">JavaScript</option></select></div>
+            <div class="fg"><label class="lbl">Style</label>
+              <select id="genStyle"><option>Clean & Modern</option><option>Minimalist</option><option>Dark Themed</option><option>Glassmorphism</option><option>Corporate</option></select></div>
+            <div class="fg"><label class="lbl">Prompt</label>
+              <textarea id="genPrompt" rows="3" placeholder="e.g. login form, navbar, hero section, pricing table…" style="font-family:var(--font)"></textarea></div>
+            <div class="fg"><label class="lbl">HTML Templates</label>
+              <div class="tplchips">
+                <span class="tc" onclick="q('genPrompt','login form')">Login Form</span>
+                <span class="tc" onclick="q('genPrompt','navbar')">Navbar</span>
+                <span class="tc" onclick="q('genPrompt','hero section')">Hero</span>
+                <span class="tc" onclick="q('genPrompt','pricing table')">Pricing</span>
+                <span class="tc" onclick="q('genPrompt','card grid')">Card Grid</span>
+                <span class="tc" onclick="q('genPrompt','contact form')">Contact Form</span>
+                <span class="tc" onclick="q('genPrompt','dashboard layout')">Dashboard</span>
+                <span class="tc" onclick="q('genPrompt','testimonials')">Testimonials</span>
+              </div>
+              <label class="lbl mt1">CSS Templates</label>
+              <div class="tplchips">
+                <span class="tc" onclick="setLang('CSS');q('genPrompt','button system')">Buttons</span>
+                <span class="tc" onclick="setLang('CSS');q('genPrompt','card styles')">Cards</span>
+                <span class="tc" onclick="setLang('CSS');q('genPrompt','dark theme vars')">Dark Vars</span>
+                <span class="tc" onclick="setLang('CSS');q('genPrompt','glassmorphism')">Glass</span>
+              </div>
+              <label class="lbl mt1">JS Templates</label>
+              <div class="tplchips">
+                <span class="tc" onclick="setLang('JavaScript');q('genPrompt','form validation')">Form Validator</span>
+                <span class="tc" onclick="setLang('JavaScript');q('genPrompt','smooth scroll')">Smooth Scroll</span>
+                <span class="tc" onclick="setLang('JavaScript');q('genPrompt','theme switcher')">Theme Switch</span>
+              </div>
+            </div>
+            <button class="btn btn-p w100" style="justify-content:center" onclick="generateCode()">⚡ Generate Code</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <span class="card-t">Output</span>
+            <div class="flex g1">
+              <button class="icon-btn hidden" id="genPreviewBtn" onclick="previewCode()" title="Browser preview">👁</button>
+              <button class="icon-btn hidden genAction" onclick="copyOut()" title="Copy">⧉</button>
+              <button class="btn btn-sm btn-o hidden genAction" onclick="saveSnippet()">💾 Save</button>
+              <button class="btn btn-sm btn-o hidden genAction" onclick="downloadCode()">↓ Download</button>
+            </div>
+          </div>
+          <div class="card-b" style="padding:.85rem">
+            <div class="stats-bar" id="genStats"><span><strong>0</strong> lines</span><span><strong>0</strong> chars</span></div>
+            <div class="code-out" id="genOut" style="color:var(--tx3);font-style:italic">// Output will appear here after generating…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANALYZER ── -->
+    <div id="page-analyzer" class="page">
+      <div class="ph">
+        <div><div class="ph-title">Code Analyzer</div><div class="ph-sub">Smart review with severity ratings and suggestions</div></div>
+        <div class="ph-actions">
+          <button class="btn btn-o btn-sm" onclick="formatCode()">⌥ Format</button>
+          <button class="btn btn-o btn-sm" onclick="clearAnalyzer()">✕ Clear</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Your Code</span></div>
+          <div class="card-b" style="padding:.85rem">
+            <div class="fg"><label class="lbl">Focus Area</label>
+              <select id="anaFocus"><option value="all aspects">All Aspects</option><option value="accessibility">Accessibility (WCAG)</option><option value="performance">Performance</option><option value="security">Security</option><option value="code quality">Code Quality</option><option value="SEO">SEO</option></select></div>
+            <div class="stats-bar" id="anaStats"><span><strong>0</strong> lines</span><span><strong>0</strong> chars</span><span><strong>0</strong> tokens</span></div>
+            <textarea class="code-ta w100" id="anaInput" rows="14" placeholder="Paste HTML, CSS or JavaScript here…" oninput="liveStats('anaInput','anaStats')"></textarea>
+            <div class="flex g1 mt1">
+              <button class="btn btn-p" style="flex:1;justify-content:center" onclick="analyzeCode()">🔍 Analyze</button>
+              <button class="icon-btn" onclick="copyEl('anaInput',true)" title="Copy">⧉</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">Report</span></div>
+          <div class="card-b" id="anaOut">
+            <div class="ab info"><div class="ab-title">Ready to Analyze</div><p>Paste code on the left and click Analyze.</p><p style="margin-top:.4rem">Severity: <span class="chip ch-r">HIGH</span> <span class="chip ch-a">MED</span> <span class="chip ch-s">LOW</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SNIPPETS ── -->
+    <div id="page-snippets" class="page">
+      <div class="ph">
+        <div><div class="ph-title">Snippets Library</div><div class="ph-sub">Save, search and reuse your code</div></div>
+        <div class="ph-actions">
+          <button class="btn btn-o btn-sm" onclick="exportData()">↓ Export</button>
+          <button class="btn btn-p" onclick="openM('importM')">+ Import</button>
+        </div>
+      </div>
+      <div class="flex g15 mb2 fw aic">
+        <div class="search-box" style="display:flex;width:230px">
+          <span class="si">⌕</span><input type="text" id="snipSearch" placeholder="Search snippets…" oninput="renderSnippets()"/>
+        </div>
+        <select id="snipFilter" style="width:150px" onchange="renderSnippets()"><option value="all">All Languages</option><option value="HTML">HTML</option><option value="CSS">CSS</option><option value="JavaScript">JavaScript</option></select>
+      </div>
+      <div class="g3" id="snippetGrid"></div>
+    </div>
+
+    <!-- ── COLORS ── -->
+    <div id="page-colors" class="page">
+      <div class="ph"><div><div class="ph-title">Color Tools</div><div class="ph-sub">Palette · Contrast · Swatches</div></div></div>
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('ct','palette',this)">🎨 Palette</button>
+        <button class="tab" onclick="showTab('ct','contrast',this)">⚖ Contrast</button>
+        <button class="tab" onclick="showTab('ct','swatches',this)">🌈 Swatches</button>
+      </div>
+      <div id="ct-palette">
+        <div class="split">
+          <div class="card">
+            <div class="card-h"><span class="card-t">Settings</span></div>
+            <div class="card-b">
+              <div class="fg"><label class="lbl">Base Color</label>
+                <div class="irow">
+                  <input type="color" id="palBase" value="#6366f1" style="width:54px;height:40px;padding:.12rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius)" oninput="document.getElementById('palBaseText').value=this.value"/>
+                  <input type="text" id="palBaseText" value="#6366f1" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value))document.getElementById('palBase').value=this.value"/>
+                </div>
+              </div>
+              <div class="fg"><label class="lbl">Harmony</label>
+                <select id="palMode"><option value="analogous">Analogous</option><option value="complementary">Complementary</option><option value="triadic">Triadic</option><option value="monochromatic">Monochromatic</option><option value="shades">Shades & Tints</option></select></div>
+              <div class="fg"><label class="lbl">Count</label><input type="number" id="palCount" value="6" min="3" max="10"/></div>
+              <button class="btn btn-p w100" style="justify-content:center" onclick="genPalette()">🎨 Generate</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">Result</span><button class="btn btn-sm btn-o" onclick="copyEl('palCSS',true)">Copy CSS</button></div>
+            <div class="card-b">
+              <div class="pal-row" id="palRow"><div style="color:var(--tx3);font-size:.75rem;font-family:var(--mono);padding:.5rem;text-align:center;width:100%">Click Generate</div></div>
+              <div class="fg mt1"><label class="lbl">CSS Variables</label>
+                <textarea id="palCSS" rows="8" readonly style="font-family:var(--mono);font-size:.72rem;color:var(--sky)" placeholder=":root { /* palette */ }"></textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="ct-contrast" class="hidden">
+        <div class="split">
+          <div class="card">
+            <div class="card-h"><span class="card-t">Colors</span></div>
+            <div class="card-b">
+              <div class="fg"><label class="lbl">Foreground (Text)</label>
+                <div class="irow"><input type="color" id="cFg" value="#f0f4ff" style="width:54px;height:40px;padding:.12rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius)"/><input type="text" value="#f0f4ff" oninput="document.getElementById('cFg').value=this.value"/></div></div>
+              <div class="fg"><label class="lbl">Background</label>
+                <div class="irow"><input type="color" id="cBg" value="#070d1a" style="width:54px;height:40px;padding:.12rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius)"/><input type="text" value="#070d1a" oninput="document.getElementById('cBg').value=this.value"/></div></div>
+              <button class="btn btn-p w100" style="justify-content:center;margin-top:.5rem" onclick="checkContrast()">⚖ Check Contrast</button>
+              <div class="hr"></div>
+              <p class="txd mono" style="font-size:.67rem">WCAG AA: 4.5:1 · WCAG AAA: 7:1</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">Result</span></div>
+            <div class="card-b">
+              <div class="contrast-box" id="cPreview" style="background:#070d1a;color:#f0f4ff">
+                <div class="cr-ratio" id="cRatio">—</div>
+                <div class="cr-grade" id="cGrade">Run check</div>
+                <p style="margin-top:.85rem;font-size:.85rem;line-height:1.6">Normal text sample — The quick brown fox.</p>
+                <p style="font-size:1.15rem;font-weight:700;margin-top:.3rem">Large Bold Text</p>
+              </div>
+              <p class="mono mt1" id="cInfo" style="font-size:.7rem;color:var(--tx3)">Enter colors and click Check Contrast</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="ct-swatches" class="hidden">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Color Reference</span><span class="chip ch-i">Click to copy</span></div>
+          <div class="card-b"><div class="colgrid" id="hueGrid"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SHADOW BUILDER ── -->
+    <div id="page-shadow" class="page">
+      <div class="ph"><div><div class="ph-title">Shadow Builder</div><div class="ph-sub">Build CSS box-shadow visually</div></div></div>
+      <div class="split">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Controls</span></div>
+          <div class="card-b">
+            <div class="fg"><label class="lbl">Offset X <span id="shXv" style="color:var(--indigo2)">0px</span></label><input type="range" id="shX" min="-60" max="60" value="0" style="width:100%;accent-color:var(--indigo)" oninput="document.getElementById('shXv').textContent=this.value+'px';updateShadow()"/></div>
+            <div class="fg"><label class="lbl">Offset Y <span id="shYv" style="color:var(--indigo2)">8px</span></label><input type="range" id="shY" min="-60" max="60" value="8" style="width:100%;accent-color:var(--indigo)" oninput="document.getElementById('shYv').textContent=this.value+'px';updateShadow()"/></div>
+            <div class="fg"><label class="lbl">Blur <span id="shBv" style="color:var(--indigo2)">24px</span></label><input type="range" id="shBlur" min="0" max="100" value="24" style="width:100%;accent-color:var(--indigo)" oninput="document.getElementById('shBv').textContent=this.value+'px';updateShadow()"/></div>
+            <div class="fg"><label class="lbl">Spread <span id="shSv" style="color:var(--indigo2)">0px</span></label><input type="range" id="shSpread" min="-30" max="50" value="0" style="width:100%;accent-color:var(--indigo)" oninput="document.getElementById('shSv').textContent=this.value+'px';updateShadow()"/></div>
+            <div class="fg"><label class="lbl">Opacity <span id="shAv" style="color:var(--indigo2)">0.3</span></label><input type="range" id="shAlpha" min="0" max="1" step="0.05" value="0.3" style="width:100%;accent-color:var(--indigo)" oninput="document.getElementById('shAv').textContent=parseFloat(this.value).toFixed(2);updateShadow()"/></div>
+            <div class="fg"><label class="lbl">Color</label><input type="color" id="shColor" value="#000000" style="width:60px;height:38px;padding:.1rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius)" oninput="updateShadow()"/></div>
+            <div class="flex aic g1"><label class="lbl" style="margin:0">Inset</label><button class="toggle" id="shInset" onclick="this.classList.toggle('on');updateShadow()"></button></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">Preview</span></div>
+            <div class="card-b" style="background:var(--bg2);display:flex;justify-content:center;align-items:center;min-height:160px">
+              <div class="shadow-demo" id="shadowDemo">Preview</div>
+            </div>
+          </div>
+          <div class="card mt2">
+            <div class="card-h"><span class="card-t">CSS Output</span><button class="btn btn-sm btn-o" onclick="copyEl('shadowOut',true)">Copy</button></div>
+            <div class="card-b"><textarea id="shadowOut" rows="3" readonly style="font-family:var(--mono);font-size:.8rem;color:var(--sky)"></textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── UNIT CONVERTER ── -->
+    <div id="page-units" class="page">
+      <div class="ph"><div><div class="ph-title">Unit Converter</div><div class="ph-sub">Convert between CSS units instantly — click result to copy</div></div></div>
+      <div style="max-width:540px">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Convert</span></div>
+          <div class="card-b">
+            <div class="irow mb2">
+              <input type="number" id="unitVal" value="16" placeholder="16" oninput="convertUnits()"/>
+              <select id="unitFrom" onchange="convertUnits()"><option value="px">px</option><option value="rem">rem</option><option value="em">em</option><option value="pt">pt</option><option value="cm">cm</option><option value="mm">mm</option><option value="%">%</option></select>
+            </div>
+            <p class="txd mono" style="font-size:.67rem">Base: 1rem = 16px. Click any result row to copy.</p>
+          </div>
+        </div>
+        <div class="card mt2">
+          <div class="card-h"><span class="card-t">Results</span></div>
+          <div class="card-b" id="unitOut"><p style="text-align:center;color:var(--tx3);font-size:.78rem;font-family:var(--mono);padding:1.5rem">Enter a value above</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REGEX TESTER ── -->
+    <div id="page-regex" class="page">
+      <div class="ph"><div><div class="ph-title">Regex Tester</div><div class="ph-sub">Live match highlighting with 8 presets</div></div></div>
+      <div class="split">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Pattern & Input</span></div>
+          <div class="card-b">
+            <div class="fg"><label class="lbl">Pattern</label>
+              <div class="irow">
+                <span style="background:var(--bg3);border:1px solid var(--border);border-right:none;padding:.6rem .7rem;font-family:var(--mono);font-size:.82rem;color:var(--tx2);border-radius:var(--radius) 0 0 var(--radius)">/</span>
+                <input type="text" id="rxPat" placeholder="[a-z]+" style="border-radius:0;border-right:none"/>
+                <span style="background:var(--bg3);border:1px solid var(--border);border-left:none;border-right:none;padding:.6rem .4rem;font-family:var(--mono);font-size:.82rem;color:var(--tx2)">/</span>
+                <input type="text" id="rxFlags" value="gi" style="width:65px;border-radius:0 var(--radius) var(--radius) 0"/>
+              </div>
+            </div>
+            <div class="fg"><label class="lbl">Test String</label>
+              <textarea id="rxInput" rows="6" placeholder="Paste test string…" style="font-family:var(--mono);font-size:.78rem">Hello World! Email: user@example.com Phone: (555) 123-4567 Color: #6366f1</textarea></div>
+            <button class="btn btn-p w100" style="justify-content:center" onclick="testRegex()">▶ Test Regex</button>
+            <div class="hr"></div>
+            <label class="lbl">Presets</label>
+            <div class="tplchips">
+              <span class="tc" onclick="loadRx('Email')">Email</span>
+              <span class="tc" onclick="loadRx('URL')">URL</span>
+              <span class="tc" onclick="loadRx('Phone')">Phone</span>
+              <span class="tc" onclick="loadRx('HexColor')">Hex Color</span>
+              <span class="tc" onclick="loadRx('IP')">IP Address</span>
+              <span class="tc" onclick="loadRx('HTML')">HTML Tags</span>
+              <span class="tc" onclick="loadRx('Numbers')">Numbers</span>
+              <span class="tc" onclick="loadRx('Space')">Whitespace</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card"><div class="card-h"><span class="card-t">Match Info</span></div><div class="card-b mono" id="rxInfo" style="font-size:.78rem;min-height:48px;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><span style="color:var(--tx3)">Run test to see results</span></div></div>
+          <div class="card mt2"><div class="card-h"><span class="card-t">Highlighted Output</span></div>
+            <div class="card-b"><div id="rxOut" style="font-family:var(--mono);font-size:.78rem;line-height:1.8;color:var(--tx2);min-height:100px;white-space:pre-wrap;word-break:break-all">Run test to see highlighted matches</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── META GENERATOR ── -->
+    <div id="page-meta" class="page">
+      <div class="ph"><div><div class="ph-title">Meta Tag Generator</div><div class="ph-sub">SEO · Open Graph · Twitter Card</div></div></div>
+      <div class="split">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Page Details</span></div>
+          <div class="card-b">
+            <div class="fg"><label class="lbl">Title <span id="metaTLen" style="color:var(--amber);font-family:var(--mono);font-size:.65rem">0/60</span></label>
+              <input type="text" id="metaTitle" placeholder="Page title (50–60 chars)" oninput="metaCount('metaTitle','metaTLen',60)"/></div>
+            <div class="fg"><label class="lbl">Description <span id="metaDLen" style="color:var(--amber);font-family:var(--mono);font-size:.65rem">0/160</span></label>
+              <textarea id="metaDesc" rows="3" placeholder="Description (120–160 chars)" oninput="metaCount('metaDesc','metaDLen',160)"></textarea></div>
+            <div class="fg"><label class="lbl">URL</label><input type="text" id="metaUrl" placeholder="https://example.com/page"/></div>
+            <div class="fg"><label class="lbl">OG Image URL</label><input type="text" id="metaImg" placeholder="https://example.com/image.jpg (1200×630)"/></div>
+            <div class="irow" style="gap:.75rem">
+              <div class="fg" style="flex:1"><label class="lbl">OG Type</label><select id="metaType"><option value="website">website</option><option value="article">article</option><option value="product">product</option></select></div>
+              <div class="fg" style="flex:1"><label class="lbl">Twitter Card</label><select id="metaCard"><option value="summary_large_image">Large Image</option><option value="summary">Summary</option><option value="app">App</option></select></div>
+            </div>
+            <div class="fg"><label class="lbl">Twitter @handle</label><input type="text" id="metaSite" placeholder="@yourusername"/></div>
+            <button class="btn btn-p w100" style="justify-content:center" onclick="genMeta()">🏷 Generate Tags</button>
+          </div>
+        </div>
+        <div>
+          <div class="card"><div class="card-h"><span class="card-t">Social Preview</span></div><div class="card-b" id="metaPrev"><p style="text-align:center;color:var(--tx3);font-size:.75rem;font-family:var(--mono);padding:2rem">Fill in details to preview</p></div></div>
+          <div class="card mt2">
+            <div class="card-h"><span class="card-t">Output</span><button class="btn btn-sm btn-o" onclick="copyEl('metaOut',true)">Copy All</button></div>
+            <div class="card-b"><textarea id="metaOut" rows="12" readonly style="font-family:var(--mono);font-size:.7rem;color:var(--sky)" placeholder="<!-- tags appear here -->"></textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div id="page-profile" class="page">
+      <div class="ph">
+        <div><div class="ph-title">My Profile</div><div class="ph-sub">Account overview and activity</div></div>
+        <div class="ph-actions">
+          <button class="btn btn-o btn-sm" onclick="openEditProfile()">✎ Edit</button>
+          <button class="btn btn-d btn-sm" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+      <div class="pg">
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="card">
+            <div class="p-cover"><div class="p-av-wrap"><div class="p-av" id="profAv">?<div class="p-pip"></div></div></div></div>
+            <div class="p-body">
+              <div class="p-name" id="profName">—</div>
+              <div class="p-handle" id="profHandle">@—</div>
+              <div class="p-bio" id="profBio">Frontend developer & UI enthusiast</div>
+              <div class="p-stats">
+                <div class="ps"><div class="ps-v" id="profSGen">0</div><div class="ps-l">Generated</div></div>
+                <div class="ps"><div class="ps-v" id="profSAna">0</div><div class="ps-l">Analyzed</div></div>
+                <div class="ps"><div class="ps-v" id="profSSnip">0</div><div class="ps-l">Snippets</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">Account</span></div>
+            <div class="card-b" style="display:flex;flex-direction:column;gap:.7rem">
+              <div><label class="lbl">Email</label><div class="mono" style="font-size:.8rem" id="profEmail">—</div></div>
+              <div><label class="lbl">Joined</label><div class="mono" style="font-size:.8rem" id="profJoined">—</div></div>
+              <div><label class="lbl">Plan</label><span class="chip ch-i">Free</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">Tool Usage</span></div>
+            <div class="card-b">
+              <div class="skill-row"><div class="skill-hdr"><span>Code Generation</span></div><div class="skill-track"><div class="skill-fill" data-pct="80" style="width:0"></div></div></div>
+              <div class="skill-row"><div class="skill-hdr"><span>Analysis</span></div><div class="skill-track"><div class="skill-fill" data-pct="55" style="width:0;background:linear-gradient(90deg,var(--sky),var(--indigo))"></div></div></div>
+              <div class="skill-row"><div class="skill-hdr"><span>Color Tools</span></div><div class="skill-track"><div class="skill-fill" data-pct="38" style="width:0;background:linear-gradient(90deg,var(--violet),var(--coral))"></div></div></div>
+              <div class="skill-row"><div class="skill-hdr"><span>Design Tools</span></div><div class="skill-track"><div class="skill-fill" data-pct="22" style="width:0;background:linear-gradient(90deg,var(--amber),var(--coral))"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">Activity Feed</span><button class="btn btn-sm btn-g" onclick="APP.history=[];save();renderProfile()">Clear</button></div>
+          <div class="card-b" id="actFeed"><p style="text-align:center;color:var(--tx3);font-size:.78rem;font-family:var(--mono);padding:2.5rem">No activity yet</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="page-settings" class="page">
+      <div class="ph"><div><div class="ph-title">Settings</div><div class="ph-sub">Customize your workspace</div></div></div>
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><span class="card-t">Appearance</span></div>
+          <div class="card-b">
+            <div class="si-row">
+              <div><div class="si-label">Light Mode</div><div class="si-desc">Toggle dark/light theme</div></div>
+              <button class="toggle" id="stTheme" onclick="toggleTheme();this.classList.toggle('on')"></button>
+            </div>
+            <div class="si-row">
+              <div><div class="si-label">Accent Color</div><div class="si-desc">UI highlight color</div></div>
+              <div class="accent-row">
+                <div class="ac-dot active" style="background:#6366f1" data-c="#6366f1" onclick="setAccent('#6366f1')"></div>
+                <div class="ac-dot" style="background:#f97316" data-c="#f97316" onclick="setAccent('#f97316')"></div>
+                <div class="ac-dot" style="background:#10b981" data-c="#10b981" onclick="setAccent('#10b981')"></div>
+                <div class="ac-dot" style="background:#f43f5e" data-c="#f43f5e" onclick="setAccent('#f43f5e')"></div>
+                <div class="ac-dot" style="background:#38bdf8" data-c="#38bdf8" onclick="setAccent('#38bdf8')"></div>
+                <div class="ac-dot" style="background:#a78bfa" data-c="#a78bfa" onclick="setAccent('#a78bfa')"></div>
+                <div class="ac-dot" style="background:#f59e0b" data-c="#f59e0b" onclick="setAccent('#f59e0b')"></div>
+              </div>
+            </div>
+            <div class="si-row">
+              <div><div class="si-label">Font Size</div><div class="si-desc mono" id="stFsVal">14px</div></div>
+              <input type="range" min="11" max="18" value="14" id="stFs" style="width:110px;accent-color:var(--indigo)" oninput="document.getElementById('stFsVal').textContent=this.value+'px';APP.settings.fontSize=parseInt(this.value);save()"/>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">Behavior</span></div>
+          <div class="card-b">
+            <div class="si-row"><div><div class="si-label">Notifications</div><div class="si-desc">Show toast alerts</div></div><button class="toggle on" id="stNotif" onclick="this.classList.toggle('on');APP.settings.notifications=this.classList.contains('on');save()"></button></div>
+            <div class="si-row"><div><div class="si-label">Animations</div><div class="si-desc">Page transitions</div></div><button class="toggle on" id="stAnim" onclick="this.classList.toggle('on');APP.settings.animations=this.classList.contains('on');save()"></button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">Data</span></div>
+          <div class="card-b">
+            <div class="si-row"><div><div class="si-label">Export Data</div><div class="si-desc">Download as JSON</div></div><button class="btn btn-sm btn-o" onclick="exportData()">↓ Export</button></div>
+            <div class="si-row"><div><div class="si-label">Clear All Data</div><div class="si-desc">Delete snippets, history, stats</div></div><button class="btn btn-sm btn-d" onclick="clearData()">✕ Clear</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">About</span></div>
+          <div class="card-b mono txm" style="font-size:.78rem;line-height:2">
+            <div><span class="txd">Version</span>  &nbsp;3.0.0</div>
+            <div><span class="txd">Tools</span>    &nbsp;9 built-in tools</div>
+            <div><span class="txd">Templates</span>&nbsp;15 code templates</div>
+            <div><span class="txd">Storage</span>  &nbsp;Browser localStorage</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <footer>
+    <span>© 2024 UI Buddy v3</span>
+    <div style="display:flex;gap:1.1rem">
+      <a href="#" onclick="goto('generator');return false">Generator</a>
+      <a href="#" onclick="goto('analyzer');return false">Analyzer</a>
+      <a href="#" onclick="goto('colors');return false">Colors</a>
+      <a href="#" onclick="goto('shadow');return false">Shadows</a>
+      <a href="#" onclick="goto('meta');return false">Meta Tags</a>
+    </div>
+    <div class="f-status"><div class="f-dot"></div>All systems operational</div>
+  </footer>
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authM">
+  <div class="mbox">
+    <button class="m-close" onclick="closeM('authM')">✕</button>
+    <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:1.4rem">
+      <div class="sb-logo" style="width:32px;height:32px;font-size:.82rem">UB</div>
+      <div><div class="m-title">UI Buddy</div><div style="font-size:.72rem;color:var(--tx2);font-family:var(--mono)">Sign in or create a free account</div></div>
+    </div>
+    <div class="m-tabs">
+      <button class="m-tab active" data-pane="loginP">Sign In</button>
+      <button class="m-tab" data-pane="signupP">Sign Up</button>
+    </div>
+    <div class="auth-pane active" id="loginP">
+      <div class="fg"><label class="lbl">Email</label><input type="email" id="liEmail" placeholder="you@example.com"/></div>
+      <div class="fg"><label class="lbl">Password</label><div class="pw-wrap"><input type="password" id="liPw" placeholder="Your password"/><button class="eye" onclick="toggleEye(this)">👁</button></div></div>
+      <button class="btn btn-p w100" style="justify-content:center" onclick="doLogin()">Sign In →</button>
+    </div>
+    <div class="auth-pane" id="signupP">
+      <div class="fg"><label class="lbl">Full Name</label><input type="text" id="suName" placeholder="Jane Doe"/></div>
+      <div class="fg"><label class="lbl">Email</label><input type="email" id="suEmail" placeholder="you@example.com"/></div>
+      <div class="fg"><label class="lbl">Password</label><div class="pw-wrap"><input type="password" id="suPw" placeholder="Min 6 characters"/><button class="eye" onclick="toggleEye(this)">👁</button></div></div>
+      <div class="fg"><label class="lbl">Confirm</label><div class="pw-wrap"><input type="password" id="suPw2" placeholder="Repeat password"/><button class="eye" onclick="toggleEye(this)">👁</button></div></div>
+      <button class="btn btn-p w100" style="justify-content:center" onclick="doSignup()">Create Account →</button>
+    </div>
+    <div class="or"><span>or</span></div>
+    <button class="btn btn-o w100" style="justify-content:center" onclick="closeM('authM')">Continue as Guest</button>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="overlay" id="editProfM">
+  <div class="mbox">
+    <button class="m-close" onclick="closeM('editProfM')">✕</button>
+    <div class="m-title">Edit Profile</div>
+    <div style="font-size:.72rem;color:var(--tx2);font-family:var(--mono);margin-bottom:1.4rem">Update your name and bio</div>
+    <div class="fg"><label class="lbl">Name</label><input type="text" id="epName" placeholder="Your name"/></div>
+    <div class="fg"><label class="lbl">Bio</label><textarea id="epBio" rows="3" placeholder="Short bio…"></textarea></div>
+    <div class="flex g1">
+      <button class="btn btn-p" style="flex:1;justify-content:center" onclick="saveProfile()">Save</button>
+      <button class="btn btn-o" onclick="closeM('editProfM')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="overlay" id="importM">
+  <div class="mbox" style="max-width:460px">
+    <button class="m-close" onclick="closeM('importM')">✕</button>
+    <div class="m-title">Import Snippet</div>
+    <div style="font-size:.72rem;color:var(--tx2);font-family:var(--mono);margin-bottom:1.4rem">Paste code into the library</div>
+    <div class="fg"><label class="lbl">Name</label><input type="text" id="impName" placeholder="e.g. My Login Form"/></div>
+    <div class="fg"><label class="lbl">Language</label><select id="impLang"><option value="HTML">HTML</option><option value="CSS">CSS</option><option value="JavaScript">JavaScript</option></select></div>
+    <div class="fg"><label class="lbl">Code</label><textarea class="code-ta" id="impCode" rows="8" placeholder="Paste code…"></textarea></div>
+    <div class="flex g1">
+      <button class="btn btn-p" style="flex:1;justify-content:center" onclick="importSnippet()">💾 Import</button>
+      <button class="btn btn-o" onclick="closeM('importM')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
